@@ -9,7 +9,6 @@ public/typo3temp/
 public/fileadmin/
 public/_assets/
 public/_assets_install/
-public/typo3/
 public/index.php
 config/system/settings.php
 config/system/additional.php
