@@ -27,6 +27,11 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['reverseProxyHeaderMultiValue'] = 'first';
 if ($env('TYPO3_TRUSTED_HOSTS')) {
     $GLOBALS['TYPO3_CONF_VARS']['SYS']['trustedHostsPattern'] = $env('TYPO3_TRUSTED_HOSTS');
 }
+// Container-Healthcheck ruft http://127.0.0.1/ auf – lokal immer erlauben
+$pattern = $GLOBALS['TYPO3_CONF_VARS']['SYS']['trustedHostsPattern'] ?? '';
+if ($pattern !== '' && $pattern !== '.*') {
+    $GLOBALS['TYPO3_CONF_VARS']['SYS']['trustedHostsPattern'] = '(?:' . $pattern . ')|localhost|127\.0\.0\.1';
+}
 
 // Bildverarbeitung im Container
 $GLOBALS['TYPO3_CONF_VARS']['GFX']['processor'] = 'ImageMagick';
