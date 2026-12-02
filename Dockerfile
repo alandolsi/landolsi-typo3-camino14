@@ -28,13 +28,16 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 COPY --chown=www-data:www-data . .
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+# Als www-data bauen: so gehört alles gleich dem richtigen Benutzer und es
+# braucht kein "chown -R" über den ganzen Baum (das hat den Build um Minuten verlängert).
+USER www-data
+RUN COMPOSER_HOME=/tmp/composer composer install --no-dev --optimize-autoloader --no-interaction --no-progress \
+    && rm -rf /tmp/composer \
+    && mkdir -p var/cache var/lock var/log var/session var/labels public/typo3temp public/fileadmin
+USER root
 
 # Docker-spezifische Overrides (DB aus Env, Reverse Proxy, Bildverarbeitung)
 COPY --chown=www-data:www-data docker/additional.php config/system/additional.php
-
-RUN mkdir -p var/cache var/lock var/log var/session var/labels public/typo3temp public/fileadmin \
-    && chown -R www-data:www-data /var/www/html
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
